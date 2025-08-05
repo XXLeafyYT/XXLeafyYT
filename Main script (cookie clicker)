@@ -1,0 +1,159 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- Clear existing UI
+if game.CoreGui:FindFirstChild("CookieClickerGUI") then
+	game.CoreGui.CookieClickerGUI:Destroy()
+end
+
+-- GUI Setup
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.Name = "CookieClickerGUI"
+gui.ResetOnSpawn = false
+
+-- Main Frame
+local frame = Instance.new("Frame", gui)
+frame.Name = "MainFrame"
+frame.Position = UDim2.new(0.5, -225, 0.5, -200)
+frame.Size = UDim2.new(0, 450, 0, 400)
+frame.BackgroundColor3 = Color3.fromRGB(60, 40, 30)
+frame.BorderSizePixel = 0
+frame.ClipsDescendants = true
+frame.Active = true
+frame.Draggable = true
+
+-- Rounded corners
+local corner = Instance.new("UICorner", frame)
+corner.CornerRadius = UDim.new(0, 10)
+
+-- Title
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundTransparency = 1
+title.Text = "🍪 Cookie Clicker"
+title.Font = Enum.Font.FredokaOne
+title.TextColor3 = Color3.new(1, 1, 1)
+title.TextSize = 26
+
+-- macOS-style controls
+local colors = {"🟢", "🟡", "🔴"}
+for i, emoji in pairs(colors) do
+	local btn = Instance.new("TextButton", frame)
+	btn.Text = emoji
+	btn.Size = UDim2.new(0, 24, 0, 24)
+	btn.Position = UDim2.new(0, (i - 1) * 26 + 6, 0, 8)
+	btn.BackgroundTransparency = 1
+	btn.Font = Enum.Font.FredokaOne
+	btn.TextSize = 18
+
+	if emoji == "🔴" then
+		btn.MouseButton1Click:Connect(function() gui:Destroy() end)
+	elseif emoji == "🟢" then
+		btn.MouseButton1Click:Connect(function() frame.Visible = false wait(0.5) frame.Visible = true end)
+	elseif emoji == "🟡" then
+		btn.MouseButton1Click:Connect(function()
+			frame.Size = frame.Size == UDim2.new(0, 450, 0, 400) and UDim2.new(0, 600, 0, 500) or UDim2.new(0, 450, 0, 400)
+		end)
+	end
+end
+
+-- Signature
+local signature = Instance.new("TextLabel", frame)
+signature.Text = "Made by ST1CKSNH0RR0R."
+signature.Size = UDim2.new(1, 0, 0, 25)
+signature.Position = UDim2.new(0, 0, 1, -25)
+signature.BackgroundTransparency = 1
+signature.Font = Enum.Font.FredokaOne
+signature.TextColor3 = Color3.fromRGB(255, 255, 255)
+signature.TextSize = 14
+
+-- Score
+local score = 0
+local clickPower = 1
+local autoClick = false
+
+local scoreLabel = Instance.new("TextLabel", frame)
+scoreLabel.Text = "Cookies: 0"
+scoreLabel.Position = UDim2.new(0.5, -100, 0, 60)
+scoreLabel.Size = UDim2.new(0, 200, 0, 30)
+scoreLabel.BackgroundTransparency = 1
+scoreLabel.Font = Enum.Font.FredokaOne
+scoreLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+scoreLabel.TextSize = 20
+
+-- Cookie Button
+local cookieBtn = Instance.new("TextButton", frame)
+cookieBtn.Size = UDim2.new(0, 200, 0, 100)
+cookieBtn.Position = UDim2.new(0.5, -100, 0.5, -50)
+cookieBtn.Text = "🍪"
+cookieBtn.BackgroundColor3 = Color3.fromRGB(210, 180, 140)
+cookieBtn.Font = Enum.Font.FredokaOne
+cookieBtn.TextSize = 80
+cookieBtn.TextColor3 = Color3.new(0, 0, 0)
+local cookieCorner = Instance.new("UICorner", cookieBtn)
+cookieCorner.CornerRadius = UDim.new(0.2, 8)
+
+-- Cookie logic
+cookieBtn.MouseButton1Click:Connect(function()
+	score += clickPower
+	scoreLabel.Text = "Cookies: " .. score
+end)
+
+-- Upgrade Buttons
+local upgrade1 = Instance.new("TextButton", frame)
+upgrade1.Text = "Upgrade Click (10🍪)"
+upgrade1.Size = UDim2.new(0, 200, 0, 40)
+upgrade1.Position = UDim2.new(0.5, -210, 1, -70)
+upgrade1.BackgroundColor3 = Color3.fromRGB(210, 180, 140)
+upgrade1.Font = Enum.Font.FredokaOne
+upgrade1.TextSize = 16
+upgrade1.TextColor3 = Color3.new(0, 0, 0)
+Instance.new("UICorner", upgrade1).CornerRadius = UDim.new(0, 6)
+
+upgrade1.MouseButton1Click:Connect(function()
+	if score >= 10 then
+		score -= 10
+		clickPower += 1
+		scoreLabel.Text = "Cookies: " .. score
+	end
+end)
+
+local upgrade2 = Instance.new("TextButton", frame)
+upgrade2.Text = "Auto Clicker (25🍪)"
+upgrade2.Size = UDim2.new(0, 200, 0, 40)
+upgrade2.Position = UDim2.new(0.5, 10, 1, -70)
+upgrade2.BackgroundColor3 = Color3.fromRGB(210, 180, 140)
+upgrade2.Font = Enum.Font.FredokaOne
+upgrade2.TextSize = 16
+upgrade2.TextColor3 = Color3.new(0, 0, 0)
+Instance.new("UICorner", upgrade2).CornerRadius = UDim.new(0, 6)
+
+upgrade2.MouseButton1Click:Connect(function()
+	if score >= 25 then
+		score -= 25
+		autoClick = true
+		scoreLabel.Text = "Cookies: " .. score
+	end
+end)
+
+-- Lofi background music
+local music = Instance.new("Sound", gui)
+music.SoundId = "rbxassetid://4518576615"
+music.Looped = true
+music.Volume = 1
+music:Play()
+
+-- Auto click loop
+task.spawn(function()
+	while true do
+		wait(1)
+		if autoClick then
+			score += clickPower
+			scoreLabel.Text = "Cookies: " .. score
+		end
+	end
+end)
+
+-- Startup animation
+frame.Position = UDim2.new(0.5, -225, 0.5, -600)
+frame:TweenPosition(UDim2.new(0.5, -225, 0.5, -200), Enum.EasingDirection.Out, Enum.EasingStyle.Bounce, 1, true)
